@@ -1,0 +1,22 @@
+<model-viewer src="recordplayer.glb" ar ar-modes="webxr scene-viewer quick-look" camera-controls tone-mapping="neutral" poster="poster.png" shadow-intensity="1" autoplay camera-orbit="-36.17deg 65.61deg 178.7m" field-of-view="30deg">
+    <button class="Hotspot" slot="hotspot-1" data-surface="22 0 666 667 668 0.750 0.072 0.179" data-visibility-attribute="visible">
+        <div class="HotspotAnnotation">Tonearm</div>
+    </button><button class="Hotspot" slot="hotspot-2" data-surface="33 0 12 13 14 0.014 0.759 0.227" data-visibility-attribute="visible">
+        <div class="HotspotAnnotation">Volume</div>
+    </button><button class="Hotspot" slot="hotspot-6" data-surface="5 0 5763 5764 5765 0.291 0.702 0.006" data-visibility-attribute="visible">
+        <div class="HotspotAnnotation">Vinyl Record</div>
+    </button><button class="Hotspot" slot="hotspot-7" data-surface="28 0 27963 27964 27965 0.224 0.579 0.197" data-visibility-attribute="visible">
+        <div class="HotspotAnnotation">Rewind</div>
+    </button><button class="Hotspot" slot="hotspot-8" data-surface="31 0 27447 27448 27449 0.105 0.758 0.137" data-visibility-attribute="visible">
+        <div class="HotspotAnnotation">Forward</div>
+    </button>
+    <div class="progress-bar hide" slot="progress-bar">
+        <div class="update-bar"></div>
+    </div>
+    <button slot="ar-button" id="ar-button">
+        View in your space
+    </button>
+    <div id="ar-prompt">
+        <img src="https://modelviewer.dev/shared-assets/icons/hand.png">
+    </div>
+</model-viewer>

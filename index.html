@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Record Player Viewer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background-color: #f5f0e8;
+  color: #5a3e2b;
+  margin: 0;
+  padding: 20px;
+}
+h1 { text-align: center; margin-bottom: 30px; }
+.viewer-container {
+  display: flex;
+  gap: 50px;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+model-viewer {
+  width: 700px;
+  height: 600px;
+  border-radius: 15px;
+  box-shadow: 0 15px 35px rgba(0,0,0,0.25);
+  background-color: #f5f0e8;
+  flex-shrink: 0;
+}
+.controls { display: flex; flex-direction: column; gap: 30px; max-width: 400px; }
+.button-group { display: flex; flex-wrap: wrap; gap: 15px; }
+button {
+  padding: 12px 20px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 16px;
+  transition: 0.2s;
+}
+button:hover { opacity: 0.85; }
+.anim-btn { background-color: #d4a373; color: white; }
+.view-btn { background-color: #a67c52; color: white; }
+.wood-btn { color: white; }
+.wood-v1 { background-color: #8b5e3c; } 
+.wood-v2 { background-color: #d2b48c; } 
+.wood-v3 { background-color: #5c4033; } 
+.wood-v4 { background-color: #deb887; } 
+.HotspotAnnotation {
+  background: rgba(255,255,255,0.9);
+  padding: 4px 6px;
+  border-radius: 4px;
+  font-size: 14px;
+}
+/* Remove AR hand prompt */
+#ar-prompt { display: none !important; }
+</style>
+
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer/dist/model-viewer.min.js"></script>
+</head>
+<body>
+
+<h1>Record Player Viewer</h1>
+
+<div class="viewer-container">
+  <model-viewer id="player"
+    src="recordplayer_compressed.glb"
+    ar ar-modes="webxr scene-viewer quick-look"
+    camera-controls tone-mapping="neutral"
+    poster="poster.png"
+    shadow-intensity="1"
+    autoplay
+    camera-orbit="-36.17deg 65.61deg 178.7m"
+    field-of-view="30deg">
+
+    <!-- Hotspots -->
+    <button class="Hotspot" slot="hotspot-1" data-surface="22 0 666 667 668 0.750 0.072 0.179" data-visibility-attribute="visible">
+        <div class="HotspotAnnotation">Tonearm</div>
+    </button>
+    <button class="Hotspot" slot="hotspot-2" data-surface="33 0 12 13 14 0.014 0.759 0.227" data-visibility-attribute="visible">
+        <div class="HotspotAnnotation">Volume</div>
+    </button>
+    <button class="Hotspot" slot="hotspot-6" data-surface="5 0 5763 5764 5765 0.291 0.702 0.006" data-visibility-attribute="visible">
+        <div class="HotspotAnnotation">Vinyl Record</div>
+    </button>
+    <button class="Hotspot" slot="hotspot-7" data-surface="28 0 27963 27964 27965 0.224 0.579 0.197" data-visibility-attribute="visible">
+        <div class="HotspotAnnotation">Rewind</div>
+    </button>
+    <button class="Hotspot" slot="hotspot-8" data-surface="31 0 27447 27448 27449 0.105 0.758 0.137" data-visibility-attribute="visible">
+        <div class="HotspotAnnotation">Forward</div>
+    </button>
+
+  </model-viewer>
+
+  <div class="controls">
+    <!-- Animation buttons -->
+    <div class="button-group">
+      <button class="anim-btn" data-animation="A1">Rewind+Forward</button>
+      <button class="anim-btn" data-animation="A2">Volume</button>
+      <button class="anim-btn" data-animation="A3">Close</button>
+      <button class="anim-btn" data-animation="A4">Tonearm</button>
+      <button class="anim-btn" id="pause-btn">Pause</button>
+    </div>
+
+    <!-- Camera view buttons -->
+    <div class="button-group">
+      <button class="view-btn" data-euler="-36.17 65.61 178.7">Default</button>
+      <button class="view-btn" data-euler="-143 0 140.9">Top</button>
+      <button class="view-btn" data-euler="-143 180 146.4">Bottom</button>
+      <button class="view-btn" data-euler="-320.4 84.73 158.4">Front</button>
+      <button class="view-btn" data-euler="-140.6 79.86 158.1">Back</button>
+      <button class="view-btn" data-euler="-233.1 85.43 178.7">Left</button>
+      <button class="view-btn" data-euler="-165.6 58.65 178.7">Right</button>
+    </div>
+
+    <!-- Wood variant buttons -->
+    <div class="button-group">
+      <button class="wood-btn wood-v1" data-wood="V1">Ash Wood</button>
+      <button class="wood-btn wood-v2" data-wood="V2">Light Oak</button>
+      <button class="wood-btn wood-v3" data-wood="V3">Walnut</button>
+      <button class="wood-btn wood-v4" data-wood="V4">Maple Wood</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const player = document.querySelector('#player');
+let paused = false;
+
+// Animation buttons
+document.querySelectorAll('.anim-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const anim = btn.dataset.animation;
+    if(btn.id === 'pause-btn'){
+      if(paused){ player.play(); paused=false; }
+      else { player.pause(); paused=true; }
+    } else {
+      player.setAttribute('animation-name', anim);
+      player.play();
+      paused=false;
+    }
+  });
+});
+
+// Camera view buttons
+document.querySelectorAll('.view-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const [x,y,z] = btn.dataset.euler.split(' ').map(Number);
+    player.cameraOrbit = `${x}deg ${y}deg ${z}m`;
+  });
+});
+
+// **Wood buttons using GLB variants**
+document.querySelectorAll('.wood-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const wood = btn.dataset.wood; // V1, V2, V3, V4
+    player.variantName = wood;     // <- uses the built-in variant
+  });
+});
+</script>
+
+</body>
+</html>
